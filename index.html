@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a1b6b">
+<title>Runner Rush</title>
+<script src="https://connect.facebook.net/en_US/fbinstant.8.0.js"></script>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="5" fill="currentColor"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z" fill="currentColor"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z" fill="currentColor"/><path d="M9 9V6a3 3 0 016 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8h8v4H3zm10 0h8v4h-8zM4 13h7v8H4zm9 0h7v8h-7z" fill="currentColor"/><path d="M12 8C5 7 7 1 12 6c5-5 7 1 0 2z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8c3 2 3 6 0 8M18 5c5 3 5 11 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc928" stroke="#b96d00" stroke-width="2"/><path d="M12 6l1.8 3.8 4.2.5-3 2.9.8 4.1L12 15.2l-3.8 2.1.8-4.1-3-2.9 4.2-.5z" fill="#fff3a8"/></symbol>
+</svg>
+
+<canvas id="game" aria-label="Runner Rush game area"></canvas>
+
+<section id="loading" class="screen active">
+  <h1 class="logo"><span>RUNNER</span><span>RUSH</span></h1>
+  <div class="bar"><i id="loadFill"></i></div>
+  <p class="muted" id="loadText">Loading the city…</p>
+  <button class="btn" id="retryBtn" hidden>Retry</button>
+</section>
+
+<section id="menu" class="screen">
+  <header class="top">
+    <div class="pill"><svg><use href="#i-coin"/></svg><b data-coins>0</b></div>
+    <button class="round" data-action="mute" aria-label="Mute or unmute"><svg><use id="muteIcon" href="#i-sound"/></svg></button>
+  </header>
+  <h1 class="logo"><span>RUNNER</span><span>RUSH</span></h1>
+  <div class="pill best">Best score <b id="menuBest">0</b></div>
+  <div class="spacer"></div>
+  <button class="btn primary big" data-action="play" id="playBtn"><svg><use href="#i-play"/></svg>PLAY</button>
+  <nav class="grid">
+    <button class="tile t1" data-go="characters"><svg><use href="#i-user"/></svg>Runners</button>
+    <button class="tile t2" data-go="shop"><svg><use href="#i-shop"/></svg>Shop</button>
+    <button class="tile t3" data-go="rewards"><svg><use href="#i-gift"/></svg>Daily<em id="dotRewards"></em></button>
+    <button class="tile t4" data-go="missions"><svg><use href="#i-target"/></svg>Missions<em id="dotMissions"></em></button>
+    <button class="tile t5" data-go="settings"><svg><use href="#i-gear"/></svg>Settings</button>
+  </nav>
+  <p class="muted hint">Swipe or use arrow keys · ↑ / Space jump · ↓ slide</p>
+</section>
+
+<section id="characters" class="screen panel">
+  <header class="top"><button class="round" data-go="menu" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Runners</h2><div class="pill"><svg><use href="#i-coin"/></svg><b data-coins>0</b></div></header>
+  <div class="scroll"><div id="charList" class="cards"></div></div>
+</section>
+
+<section id="shop" class="screen panel">
+  <header class="top"><button class="round" data-go="menu" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Shop</h2><div class="pill"><svg><use href="#i-coin"/></svg><b data-coins>0</b></div></header>
+  <div class="scroll" id="shopList"></div>
+</section>
+
+<section id="rewards" class="screen panel">
+  <header class="top"><button class="round" data-go="menu" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Daily Rewards</h2><div class="pill"><svg><use href="#i-coin"/></svg><b data-coins>0</b></div></header>
+  <div class="scroll"><div id="days" class="days"></div><button class="btn primary" id="claimDaily" data-action="claimDaily">Claim</button></div>
+</section>
+
+<section id="missions" class="screen panel">
+  <header class="top"><button class="round" data-go="menu" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Missions</h2><div class="pill"><svg><use href="#i-coin"/></svg><b data-coins>0</b></div></header>
+  <div class="scroll" id="missionList"></div>
+</section>
+
+<section id="settings" class="screen panel">
+  <header class="top"><button class="round" data-go="menu" aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Settings</h2><span class="gap"></span></header>
+  <div class="scroll">
+    <button class="row" data-setting="music">Music <b></b></button>
+    <button class="row" data-setting="sfx">Sound effects <b></b></button>
+    <button class="row" data-setting="muted">Mute all <b></b></button>
+    <button class="row" data-setting="vibrate">Vibration <b></b></button>
+    <button class="row" data-setting="theme">City theme <b></b></button>
+    <button class="row" data-setting="quality">Graphics <b></b></button>
+    <button class="row danger" data-action="reset" id="resetBtn">Reset all progress <b></b></button>
+  </div>
+</section>
+
+<section id="play" class="screen hud">
+  <header class="top">
+    <button class="round" data-action="pause" id="pauseBtn" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+    <div class="scorebox"><b id="hudScore">0</b><small id="hudDist">0 m</small></div>
+    <div class="pill"><svg><use href="#i-coin"/></svg><b id="hudCoins">0</b></div>
+  </header>
+  <div id="powers"></div>
+  <div id="toast"></div>
+  <div id="countdown"></div>
+</section>
+
+<section id="pause" class="screen modal">
+  <div class="box">
+    <h2>Paused</h2>
+    <button class="btn primary" data-action="resume">Resume</button>
+    <button class="btn" data-action="restart">Restart</button>
+    <button class="btn" data-action="mute">Mute / Unmute</button>
+    <button class="btn ghost" data-action="quit">Main menu</button>
+  </div>
+</section>
+
+<section id="gameover" class="screen modal">
+  <div class="box">
+    <h2>Game Over</h2>
+    <p id="newBest">★ NEW HIGH SCORE ★</p>
+    <div class="final" id="goScore">0</div>
+    <div class="stats"><span>Distance<b id="goDist">0 m</b></span><span>Coins<b id="goCoins">0</b></span><span>Best<b id="goBest">0</b></span></div>
+    <button class="btn video" data-action="adLife" id="adBtn">Watch Video &amp; Get 1 Extra Life</button>
+    <p id="adStatus" role="status" aria-live="polite" hidden></p>
+    <div id="adTest" hidden>
+      <p>LOCAL TEST: no ad is shown. Pick a result to test.</p>
+      <button class="btn" data-action="adTestOk">Simulate completed</button>
+      <button class="btn ghost" data-action="adTestFail">Simulate cancelled</button>
+    </div>
+    <button class="btn gold" data-action="revive" id="reviveBtn">Revive</button>
+    <button class="btn primary" data-action="restart">Run again</button>
+    <button class="btn ghost" data-action="quit">Main menu</button>
+  </div>
+</section>
+
+<div id="localBadge" hidden>LOCAL TEST · Facebook SDK not active</div>
+<noscript>Runner Rush needs JavaScript.</noscript>
+<script src="ads-config.js"></script>
+<script src="ads.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
